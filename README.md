@@ -6,5 +6,5 @@ A system that helps address waste-related issues in the community efficiently by
 2. Barangay officials are not always available to receive reports, this causes further delays in action and cleanup.
 
 ## Tech Stack
-- Android Studio
-- Firebase
+- Android Studio (kotlin and xml)
+- Firebase (realtime db)
