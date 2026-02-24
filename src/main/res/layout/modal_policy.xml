@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@drawable/rounded_top_corners"> <TextView
+    android:id="@+id/modalTitle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Policy Title"
+    android:textSize="20sp"
+    android:textStyle="bold"
+    android:textColor="@color/green"
+    android:layout_marginBottom="16dp"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="300dp">
+        <TextView
+            android:id="@+id/modalContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Loading policy content..."
+            android:textColor="@color/black"
+            android:textSize="14sp"/>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/btnAccept"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Close"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/green"
+        android:textColor="@color/white"/>
+</LinearLayout>

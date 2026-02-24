@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <color name="primaryColor">#4CAF50</color> <!-- main green -->
+    <color name="primaryDarkColor">#388E3C</color>
+    <color name="accentColor">#FF9800</color>  <!-- for highlights/buttons -->
+    <color name="textColor">#212121</color>
+    <color name="hintColor">#757575</color>
+    <color name="errorColor">#D32F2F</color>
+    <color name="backgroundColor">#FFFFFF</color>
+
+
+</selector>
