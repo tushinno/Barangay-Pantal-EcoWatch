@@ -1,5 +1,5 @@
 # Barangay Pantal EcoWatch
-A system that helps address waste-related issues in the community effieciently
+A system that helps address waste-related issues in the community efficiently by providing an easy and accessible reporting system.
 
 ## Pain Points the system aims to solve
 1. Residents currently need to report waste-related issues in person, which is inconvenient and time consuming.
