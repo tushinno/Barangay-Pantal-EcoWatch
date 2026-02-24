@@ -1,1 +1,10 @@
-# Barangay-Pantal-EcoWatch
+# Barangay Pantal EcoWatch
+A system that helps address waste-related issues in the community effieciently
+
+## Pain Points the system aims to solve
+1. Residents currently need to report waste-related issues in person, which is inconvenient and time consuming.
+2. Barangay officials are not always available to receive reports, this causes further delays in action and cleanup.
+
+## Tech Stack
+- Android Studio
+- Firebase
