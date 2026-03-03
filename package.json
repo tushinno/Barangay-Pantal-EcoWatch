@@ -1,0 +1,12 @@
+{
+  "name": "barangay-pantal-ecowatch",
+  "version": "1.0.0",
+  "description": "Admin Dashboard for Barangay Pantal EcoWatch",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

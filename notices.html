@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notices - Barangay Pantal EcoWatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: '#355E3B', brandHeader: '#628965', brandBorder: '#1F4E26', textGreen: '#1E4028'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white flex h-screen font-sans">
+
+<aside class="w-64 bg-brandDark text-white flex flex-col flex-shrink-0">
+    <div class="p-6 flex items-center gap-3 border-b border-green-800">
+        <div class="bg-white rounded-full p-2 h-12 w-12 flex items-center justify-center text-brandDark">
+            <img src="assets/bpe_logo.png" alt="BPE Logo" class="bpe-logo">
+        </div>
+        <div>
+            <h1 class="font-bold text-sm leading-tight">Barangay Pantal</h1>
+            <h2 class="text-xs text-gray-300">EcoWatch - Admin</h2>
+        </div>
+    </div>
+
+    <nav class="flex-1 py-6 flex flex-col">
+        <a href="dashboard.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+            <i class="fa-solid fa-house w-5 text-center"></i> Dashboard
+        </a>
+        <a href="reports.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+            <i class="fa-solid fa-book-open w-5 text-center"></i> Reports
+        </a>
+        <a href="residents.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+            <i class="fa-solid fa-user-group w-5 text-center"></i> Residents
+        </a>
+        <a href="personnel.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium transition-colors border-b border-white/10">
+            <i class="fa-solid fa-user-group w-5 text-center"></i> Personnel
+        </a>
+        <a href="notices.html" class="flex items-center gap-3 text-white px-8 py-3 font-medium border-b border-white/10 relative" style="background-color: #48754E;">
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-white"></div>
+            <i class="fa-solid fa-bell w-5 text-center"></i> Announcements
+        </a>
+        <a href="settings.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+            <i class="fa-solid fa-gear w-5 text-center"></i> Settings
+        </a>
+    </nav>
+</aside>
+
+<main class="flex-1 p-10 overflow-y-auto">
+    <header class="mb-6 flex justify-between items-center">
+        <h1 class="text-4xl font-bold text-textGreen tracking-tight">Announcements</h1>
+        <button id="addNoticeBtn" class="bg-brandDark text-white px-4 py-2 rounded-md hover:bg-green-800 transition shadow"><i class="fa-solid fa-bullhorn mr-2"></i> Create Announcement</button>
+    </header>
+
+    <div class="rounded-xl overflow-hidden border-2 border-brandBorder shadow-[0_4px_10px_rgba(0,0,0,0.1)] inline-block w-[95%]">
+        <table class="w-full border-collapse bg-white text-center">
+            <thead>
+                <tr class="bg-brandHeader text-white text-lg">
+                    <th class="py-4 px-6 border border-brandBorder font-semibold w-48">Title</th>
+                    <th class="py-4 px-6 border border-brandBorder font-semibold w-32">Date Posted</th>
+                    <th class="py-4 px-6 border border-brandBorder font-semibold w-64">Message Preview</th>
+                    <th class="py-4 px-6 border border-brandBorder font-semibold w-40">Action</th>
+                </tr>
+            </thead>
+            <tbody id="noticesTable" class="text-textGreen font-bold text-sm">
+                <tr><td colspan="4" class="py-10 text-gray-400 font-normal">Loading Announcements...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyCExCFnkwAh8KREGz5blKPKO2-LWdhfmlI",
+    authDomain: "barangay-pantal-ecowatch-c0186.firebaseapp.com",
+    databaseURL: "https://barangay-pantal-ecowatch-c0186-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "barangay-pantal-ecowatch-c0186",
+    storageBucket: "barangay-pantal-ecowatch-c0186.firebasestorage.app",
+    messagingSenderId: "811650844867",
+    appId: "1:811650844867:web:cb70cbeef5a32c74c27a76",
+    measurementId: "G-TZB1GF83JG"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.database();
+const auth = firebase.auth();
+const tableBody = document.getElementById("noticesTable");
+const addBtn = document.getElementById("addNoticeBtn");
+
+auth.onAuthStateChanged((user) => {
+    if (user) {
+        db.ref("notices").on("value", snapshot => renderNotices(snapshot));
+    } else {
+        window.location.href = "index.html"; 
+    }
+});
+
+function renderNotices(snapshot) {
+    tableBody.innerHTML = "";
+    if (!snapshot.exists()) {
+        tableBody.innerHTML = `<tr><td colspan="4" class="py-10 text-gray-400 font-normal">No notices found.</td></tr>`;
+        return;
+    }
+
+    snapshot.forEach(child => {
+        const data = child.val();
+        const key = child.key;
+        const isArchived = data.isArchived || false;
+
+        const row = document.createElement("tr");
+        row.className = isArchived ? "opacity-60 bg-gray-50" : "hover:bg-gray-50 transition-colors";
+        row.innerHTML = `
+            <td class="py-4 px-6 border border-brandBorder">
+                ${data.title}
+                ${isArchived ? `<span class="block mt-1 text-[10px] bg-gray-300 text-gray-700 px-2 py-0.5 rounded w-max mx-auto uppercase">Archived</span>` : ""}
+            </td>
+            <td class="py-4 px-6 border border-brandBorder font-normal">${data.date}</td>
+            <td class="py-4 px-6 border border-brandBorder font-normal text-left text-xs text-gray-600">
+                ${data.message.substring(0, 60)}${data.message.length > 60 ? "..." : ""}
+            </td>
+            <td class="py-4 px-6 border border-brandBorder">
+                <div class="flex items-center justify-center gap-4">
+                    <button onclick="editNotice('${key}', '${encodeURIComponent(data.title)}', '${encodeURIComponent(data.message)}')" class="text-blue-600 hover:scale-110 transition-transform" title="Edit">
+                        <i class="fa-solid fa-pen-to-square text-lg"></i>
+                    </button>
+                    <button onclick="toggleArchive('${key}', ${isArchived})" class="${isArchived ? 'text-green-600' : 'text-orange-500'} hover:scale-110 transition-transform" title="${isArchived ? 'Unarchive' : 'Archive'}">
+                        <i class="fa-solid ${isArchived ? 'fa-box-open' : 'fa-box-archive'} text-lg"></i>
+                    </button>
+                    <button onclick="deleteNotice('${key}')" class="text-red-600 hover:scale-110 transition-transform" title="Delete">
+                        <i class="fa-regular fa-trash-can text-lg"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+window.deleteNotice = (key) => {
+    if (confirm("Are you sure you want to permanently delete this notice?")) {
+        db.ref("notices/" + key).remove();
+    }
+};
+
+window.toggleArchive = (key, currentStatus) => {
+    const action = currentStatus ? "unarchive" : "archive";
+    if (confirm(`Do you want to ${action} this notice?`)) {
+        db.ref("notices/" + key).update({ isArchived: !currentStatus });
+    }
+};
+
+// UPDATED EDIT MODAL
+window.editNotice = (key, oldTitle, oldMsg) => {
+    const modal = document.createElement("div");
+    modal.className = "fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm";
+    modal.innerHTML = `
+        <div class="bg-white rounded-xl w-[450px] p-8 shadow-2xl transform transition-all">
+            <h2 class="text-2xl font-bold mb-5 text-brandDark flex items-center gap-2">
+                <i class="fa-solid fa-pen-to-square text-lg"></i> Edit Notice
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Notice Title</label>
+                    <input id="editModalTitle" type="text" value="${decodeURIComponent(oldTitle)}" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brandDark focus:border-transparent outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Full Message</label>
+                    <textarea id="editModalMessage" rows="5" 
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brandDark focus:border-transparent outline-none transition">${decodeURIComponent(oldMsg)}</textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-8">
+                <button id="closeEditBtn" class="px-5 py-2 text-gray-500 font-semibold hover:text-gray-700 transition">Cancel</button>
+                <button id="updateBtn" class="bg-brandDark text-white px-6 py-2 rounded-lg font-bold hover:bg-green-900 transition shadow-lg active:scale-95">Update Notice</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.querySelector("#closeEditBtn").onclick = () => modal.remove();
+    modal.querySelector("#updateBtn").onclick = () => {
+        const title = modal.querySelector("#editModalTitle").value.trim();
+        const message = modal.querySelector("#editModalMessage").value.trim();
+        if (!title || !message) { alert("Fields cannot be empty."); return; }
+
+        db.ref("notices/" + key).update({
+            title: title,
+            message: message
+        }).then(() => modal.remove()).catch(err => alert("Error updating: " + err.message));
+    };
+};
+
+addBtn.addEventListener("click", () => {
+    const modal = document.createElement("div");
+    modal.className = "fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm";
+    modal.innerHTML = `
+        <div class="bg-white rounded-xl w-[450px] p-8 shadow-2xl transform transition-all">
+            <h2 class="text-2xl font-bold mb-5 text-brandDark flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-lg"></i> Create New Announcement
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Announcement Title</label>
+                    <input id="modalTitle" type="text" placeholder="e.g., Garbage Collection Notice" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brandDark focus:border-transparent outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Full Message</label>
+                    <textarea id="modalMessage" rows="5" placeholder="Provide full details for the residents..." 
+                              class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brandDark focus:border-transparent outline-none transition"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-8">
+                <button id="cancelBtn" class="px-5 py-2 text-gray-500 font-semibold hover:text-gray-700 transition">Cancel</button>
+                <button id="saveBtn" class="bg-brandDark text-white px-6 py-2 rounded-lg font-bold hover:bg-green-900 transition shadow-lg active:scale-95">Publish</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.querySelector("#cancelBtn").onclick = () => modal.remove();
+    modal.querySelector("#saveBtn").onclick = () => {
+        const title = modal.querySelector("#modalTitle").value.trim();
+        const message = modal.querySelector("#modalMessage").value.trim();
+        if (!title || !message) { alert("Please fill in all fields."); return; }
+
+        const date = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        db.ref("notices").push({
+            title: title,
+            message: message,
+            date: date,
+            isArchived: false
+        }).then(() => modal.remove()).catch(err => alert("Error saving: " + err.message));
+    };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personnel - Barangay Pantal EcoWatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: '#355E3B',
+                        brandHeader: '#628965',
+                        brandBorder: '#1F4E26',
+                        textGreen: '#1E4028'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white flex h-screen font-sans">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-brandDark text-white flex flex-col flex-shrink-0">
+        <div class="p-6 flex items-center gap-3 border-b border-green-800">
+            <div class="bg-white rounded-full p-2 h-12 w-12 flex items-center justify-center text-brandDark">
+                <img src="assets/bpe_logo.png" alt="BPE Logo" class="bpe-logo">
+            </div>
+            <div>
+                <h1 class="font-bold text-sm leading-tight">Barangay Pantal</h1>
+                <h2 class="text-xs text-gray-300">EcoWatch - Admin</h2>
+            </div>
+        </div>
+
+        <nav class="flex-1 py-6 flex flex-col">
+            <a href="dashboard.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+                <i class="fa-solid fa-house w-5 text-center"></i> Dashboard
+            </a>
+            <a href="reports.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+                <i class="fa-solid fa-book-open w-5 text-center"></i> Reports
+            </a>
+            <a href="residents.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+                <i class="fa-solid fa-user-group w-5 text-center"></i> Residents
+            </a>
+            <a href="personnel.html" class="flex items-center gap-3 text-white px-8 py-3 font-medium border-b border-white/10 relative" style="background-color: #48754E;">
+                <div class="absolute left-0 top-0 bottom-0 w-1 bg-white"></div>
+                <i class="fa-solid fa-user-group w-5 text-center"></i> Personnel
+            </a>
+            <a href="notices.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+                <i class="fa-solid fa-bell w-5 text-center"></i> Announcements
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium border-b border-white/10 transition-colors">
+                <i class="fa-solid fa-gear w-5 text-center"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 p-10 overflow-y-auto">
+        <header class="mb-8 flex justify-between items-end border-b-2 border-brandDark/10 pb-4">
+            <div>
+                <h1 class="text-4xl font-bold text-textGreen tracking-tight">Personnel Registry</h1>
+                <p class="text-gray-500 mt-1">Viewing all registered barangay personnel.</p>
+            </div>
+            <div class="flex gap-4 items-center">
+                <button id="openModalBtn" class="bg-brandDark text-white px-4 py-1 rounded hover:bg-brandHeader transition-colors">
+                    Add Personnel
+                </button>
+                <span id="personnelCount" class="bg-brandDark text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm">0 Personnel</span>
+            </div>
+        </header>
+
+        <div class="rounded-xl overflow-hidden border-2 border-brandBorder shadow-[0_4px_15px_rgba(0,0,0,0.05)] w-full lg:w-[98%] bg-white">
+            <table class="w-full border-collapse text-center">
+                <thead>
+                    <tr class="bg-brandHeader text-white text-sm uppercase tracking-wider">
+                        <th class="py-4 px-6 font-semibold border-b border-brandBorder">Full Name</th>
+                        <th class="py-4 px-6 font-semibold border-b border-brandBorder">Street Address</th>
+                        <th class="py-4 px-6 font-semibold border-b border-brandBorder">Email Address</th>
+                        <th class="py-4 px-6 font-semibold border-b border-brandBorder">Registration Date</th>
+                        <th class="py-4 px-6 font-semibold border-b border-brandBorder">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="personnelTable" class="text-textGreen text-sm font-medium">
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-gray-400">
+                            <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Fetching personnel records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Add Personnel Modal -->
+    <div id="personnelModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl w-11/12 md:w-2/3 lg:w-1/2 p-6 relative">
+            <h2 class="text-lg font-bold text-brandDark mb-4">Add New Personnel</h2>
+            <form id="addPersonnelForm" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-medium mb-1">First Name</label>
+                    <input type="text" id="firstName" class="w-full border border-gray-300 rounded px-3 py-2" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-medium mb-1">Last Name</label>
+                    <input type="text" id="lastName" class="w-full border border-gray-300 rounded px-3 py-2" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="email" class="w-full border border-gray-300 rounded px-3 py-2" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-medium mb-1">Street</label>
+                    <input type="text" id="street" class="w-full border border-gray-300 rounded px-3 py-2" required>
+                </div>
+                <div class="lg:col-span-2 flex justify-end gap-4 mt-2">
+                    <button type="button" id="closeModalBtn" class="px-4 py-2 border rounded hover:bg-gray-100">Cancel</button>
+                    <button type="submit" class="bg-brandDark text-white px-4 py-2 rounded hover:bg-brandHeader transition-colors">Add Personnel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, query, orderByChild, equalTo, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCExCFnkwAh8KREGz5blKPKO2-LWdhfmlI",
+            authDomain: "barangay-pantal-ecowatch-c0186.firebaseapp.com",
+            databaseURL: "https://barangay-pantal-ecowatch-c0186-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "barangay-pantal-ecowatch-c0186",
+            storageBucket: "barangay-pantal-ecowatch-c0186.firebasestorage.app",
+            messagingSenderId: "811650844867",
+            appId: "1:811650844867:web:cb70cbeef5a32c74c27a76"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const tableBody = document.getElementById("personnelTable");
+        const countBadge = document.getElementById("personnelCount");
+
+        const modal = document.getElementById("personnelModal");
+        document.getElementById("openModalBtn").onclick = () => modal.classList.remove("hidden");
+        document.getElementById("closeModalBtn").onclick = () => modal.classList.add("hidden");
+
+        const personnelQuery = query(ref(database, 'users'), orderByChild('role'), equalTo('personnel'));
+
+        onValue(personnelQuery, snapshot => {
+            tableBody.innerHTML = "";
+            let count = 0;
+
+            if (!snapshot.exists()) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-gray-500 font-normal">No registered personnel found.</td></tr>`;
+                countBadge.innerText = "0 Personnel";
+                return;
+            }
+
+            snapshot.forEach(child => {
+                const data = child.val();
+                const uid = child.key;
+                if (!data.firstName || !data.lastName) return;
+
+                count++;
+                const dateJoined = data.createdAt ? new Date(data.createdAt).toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+
+                const row = document.createElement("tr");
+                row.className = "hover:bg-green-50/50 border-b border-gray-100 transition-colors";
+                row.innerHTML = `
+                    <td class="py-4 px-6 font-bold uppercase text-brandDark">${data.lastName}, ${data.firstName}</td>
+                    <td class="py-4 px-6 text-gray-600">${data.street || "---"}</td>
+                    <td class="py-4 px-6 font-normal text-blue-600">${data.email || "---"}</td>
+                    <td class="py-4 px-6 text-gray-500">${dateJoined}</td>
+                    <td class="py-4 px-6">
+                        <div class="flex items-center justify-center gap-4">
+                            <a href="mailto:${data.email}" class="text-brandHeader hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-envelope text-xl"></i>
+                            </a>
+                            <button class="text-red-500 hover:scale-110 transition-transform delete-btn" data-uid="${uid}">
+                                <i class="fa-regular fa-trash-can text-xl"></i>
+                            </button>
+                        </div>
+                    </td>`;
+                tableBody.appendChild(row);
+            });
+
+            countBadge.innerText = `${count} Personnel`;
+
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.onclick = function () {
+                    const personnelUid = this.getAttribute('data-uid');
+                    if (confirm("Are you sure you want to remove this personnel from the database?")) {
+                        remove(ref(database, 'users/' + personnelUid))
+                            .then(() => alert("Personnel removed successfully."))
+                            .catch(err => alert("Error deleting: " + err.message));
+                    }
+                }
+            });
+        });
+
+        document.getElementById('addPersonnelForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const street = document.getElementById('street').value.trim();
+
+            if (!firstName || !lastName || !email || !street) return alert("All fields are required.");
+
+            const newPersonnelRef = push(ref(database, 'users'));
+            newPersonnelRef.set({
+                firstName,
+                lastName,
+                email,
+                street,
+                barangay: "Pantal",
+                city: "Dagupan",
+                province: "Pangasinan",
+                role: "personnel",
+                createdAt: Date.now()
+            })
+            .then(() => {
+                alert("Personnel added successfully!");
+                document.getElementById('addPersonnelForm').reset();
+                modal.classList.add("hidden");
+            })
+            .catch(err => alert("Error adding personnel: " + err.message));
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reports - Barangay Pantal EcoWatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: "#355E3B",
+                        brandHeader: "#628965",
+                        brandBorder: "#1F4E26",
+                        textGreen: "#1E4028",
+                        badgePending: "#ECA038",
+                        badgeProgress: "#3182CE",
+                        badgeCleaned: "#1EA026",
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-white flex h-screen font-sans">
+
+    <aside class="w-64 bg-brandDark text-white flex flex-col flex-shrink-0">
+        <div class="p-6 flex items-center gap-3 border-b border-green-800">
+            <div class="bg-white rounded-full p-2 h-12 w-12 flex items-center justify-center text-brandDark">
+                <img src="assets/bpe_logo.png" alt="BPE Logo" class="bpe-logo">
+            </div>
+            <div>
+                <h1 class="font-bold text-sm leading-tight">Barangay Pantal</h1>
+                <h2 class="text-xs text-gray-300">EcoWatch - Admin</h2>
+            </div>
+        </div>
+
+        <nav class="flex-1 py-6 flex flex-col">
+            <a href="dashboard.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium transition-colors border-b border-white/10">
+                <i class="fa-solid fa-house w-5 text-center"></i> Dashboard
+            </a>
+            <a href="reports.html" class="flex items-center gap-3 text-white px-8 py-3 font-medium border-b border-white/10 relative" style="background-color: #48754E;">
+                <div class="absolute left-0 top-0 bottom-0 w-1 bg-white"></div>
+                <i class="fa-solid fa-book-open w-5 text-center"></i> Reports
+            </a>
+            <a href="residents.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium transition-colors border-b border-white/10">
+                <i class="fa-solid fa-user-group w-5 text-center"></i> Residents
+            </a>
+            <a href="personnel.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium transition-colors border-b border-white/10">
+            <i class="fa-solid fa-user-group w-5 text-center"></i> Personnel
+            </a>
+            <a href="notices.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium transition-colors border-b border-white/10">
+                <i class="fa-solid fa-bell w-5 text-center"></i> Announcements
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 text-gray-200 hover:bg-white/10 hover:text-white px-8 py-3 font-medium transition-colors border-b border-white/10">
+                <i class="fa-solid fa-gear w-5 text-center"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-10 overflow-y-auto">
+        <header class="mb-6">
+            <h1 class="text-4xl font-bold text-textGreen tracking-tight">Reports</h1>
+        </header>
+
+        <div class="rounded-xl overflow-hidden border-2 border-brandBorder shadow-[0_4px_10px_rgba(0,0,0,0.1)] inline-block w-[95%]">
+            <table class="w-full border-collapse bg-white text-center">
+                <thead>
+                    <tr class="bg-brandHeader text-white text-lg">
+                        <th class="py-4 px-6 border border-brandBorder font-semibold w-24">Report ID</th>
+                        <th class="py-4 px-6 border border-brandBorder font-semibold w-48">Resident</th>
+                        <th class="py-4 px-6 border border-brandBorder font-semibold w-48">Category</th>
+                        <th class="py-4 px-6 border border-brandBorder font-semibold w-40">Status</th>
+                        <th class="py-4 px-6 border border-brandBorder font-semibold w-32">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="reportsTableBody" class="text-textGreen font-bold text-sm">
+                    <!-- Firebase reports will load here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCExCFnkwAh8KREGz5blKPKO2-LWdhfmlI",
+            authDomain: "barangay-pantal-ecowatch-c0186.firebaseapp.com",
+            databaseURL: "https://barangay-pantal-ecowatch-c0186-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "barangay-pantal-ecowatch-c0186",
+            storageBucket: "barangay-pantal-ecowatch-c0186.firebasestorage.app",
+            messagingSenderId: "811650844867",
+            appId: "1:811650844867:web:cb70cbeef5a32c74c27a76"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const auth = firebase.auth();
+
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = "login.html";
+            } else {
+                db.ref("users/" + user.uid).once("value").then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData && userData.role === "admin") {
+                        loadReports();
+                    } else {
+                        alert("Unauthorized! Admins only.");
+                        auth.signOut().then(() => window.location.href = "login.html");
+                    }
+                });
+            }
+        });
+
+        function loadReports() {
+            const tableBody = document.getElementById("reportsTableBody");
+            db.ref("reports").on("value", (snapshot) => {
+                tableBody.innerHTML = "";
+                snapshot.forEach((childSnapshot) => {
+                    const report = childSnapshot.val();
+                    const reportId = childSnapshot.key;
+
+                    let badgeColor = "";
+                    let iconClass = "";
+                    if (report.status === "Pending") {
+                        badgeColor = "bg-badgePending";
+                        iconClass = "fa-regular fa-clock";
+                    } else if (report.status === "In Progress") {
+                        badgeColor = "bg-badgeProgress";
+                        iconClass = "fa-solid fa-spinner fa-spin";
+                    } else if (report.status === "Cleaned" || report.status === "Resolved") {
+                        badgeColor = "bg-badgeCleaned";
+                        iconClass = "fa-regular fa-square-check";
+                    } else {
+                        badgeColor = "bg-gray-400";
+                        iconClass = "fa-regular fa-question";
+                    }
+
+                    const residentName = report.firstName && report.lastName
+                        ? `${report.firstName} ${report.lastName}`
+                        : report.residentName || "N/A";
+
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td class="py-4 px-6 border border-brandBorder">${reportId}</td>
+                        <td class="py-4 px-6 border border-brandBorder leading-tight">${residentName}</td>
+                        <td class="py-4 px-6 border border-brandBorder">${report.category || "N/A"}</td>
+                        <td class="py-4 px-6 border border-brandBorder">
+                            <span class="${badgeColor} text-white px-5 py-1.5 rounded-md shadow-sm block w-max mx-auto flex items-center gap-2 justify-center">
+                                <i class="${iconClass}"></i> ${report.status || "Pending"}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 border border-brandBorder">
+                            <div class="flex items-center justify-center gap-3">
+                                ${
+                                    report.status !== "Cleaned" && report.status !== "Resolved"
+                                        ? `<button class="text-green-600 hover:scale-110 transition-transform" title="Mark as Cleaned" onclick="updateStatus('${reportId}', 'Cleaned')">
+                                            <i class="fa-regular fa-square-check text-2xl"></i>
+                                          </button>`
+                                        : `<span class="text-gray-400 font-normal">Completed</span>`
+                                }
+                                <button class="text-red-600 hover:scale-110 transition-transform" title="Delete Report" onclick="deleteReport('${reportId}')">
+                                    <i class="fa-regular fa-trash-can text-2xl"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+        }
+
+        function updateStatus(id, newStatus) {
+            if (confirm(`Mark this report as ${newStatus}?`)) {
+                db.ref("reports/" + id).update({ status: newStatus });
+            }
+        }
+
+        function deleteReport(id) {
+            if (confirm("Delete this report? This action cannot be undone.")) {
+                db.ref("reports/" + id).remove();
+            }
+        }
+    </script>
+</body>
+</html>
